@@ -1,15 +1,1475 @@
 <!DOCTYPE html>
 <html lang="cs">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prvních 100 dní – Ondřej Štětka</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prvních 100 dní – Ondřej Štětka · Trikaya</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-light: #ebf1ff;
+      --primary-dark: #1139a0;
+      --green: #16a34a;
+      --green-light: #dcfce7;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --yellow: #d97706;
+      --yellow-light: #fef3c7;
+      --purple: #7c3aed;
+      --purple-light: #ede9fe;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 4px 6px rgba(0,0,0,.05), 0 10px 40px rgba(0,0,0,.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--gray-100); color: var(--gray-800); line-height: 1.6; }
+
+    /* ─── TOPBAR ─── */
+    .topbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; gap: 6px; padding: 10px 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); flex-wrap: wrap; }
+    .topbar-logo { font-weight: 800; font-size: 1rem; color: var(--primary); margin-right: 4px; white-space: nowrap; }
+    .nav-btn { padding: 6px 12px; border-radius: 8px; border: none; background: none; cursor: pointer; font-size: .82rem; color: var(--gray-600); transition: all .15s; white-space: nowrap; }
+    .nav-btn:hover, .nav-btn.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .days-badge { background: var(--primary); color: #fff; border-radius: 20px; padding: 4px 12px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+    .save-btn { background: var(--green); color: #fff; border: none; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: .82rem; font-weight: 600; transition: opacity .15s; }
+    .save-btn:hover { opacity: .85; }
+    #gd-topbar-btn { background: none; border: 1.5px solid var(--gray-300); border-radius: 8px; padding: 5px 10px; font-size: .8rem; cursor: pointer; color: var(--gray-600); transition: all .15s; }
+    #gd-topbar-btn:hover { border-color: var(--primary); color: var(--primary); }
+    #gd-topbar-btn.synced { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 18px 80px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ─── HERO ─── */
+    .hero { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, #3b82f6 100%); border-radius: var(--radius); padding: 36px 44px; color: #fff; margin-bottom: 28px; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+    .hero::after { content: ''; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.06); }
+    .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+    .hero h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
+    .hero-pos { font-size: 1.05rem; opacity: .85; margin-top: 2px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .hero-chip { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 3px 12px; font-size: .8rem; }
+    .progress-ring { text-align: center; }
+    .ring-svg { transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: rgba(255,255,255,.2); stroke-width: 8; }
+    .ring-fill { fill: none; stroke: #fff; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1s; }
+    .ring-label { fill: #fff; font-size: 22px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+
+    /* ─── CARDS ─── */
+    .card { background: #fff; border-radius: var(--radius); padding: 26px 30px; margin-bottom: 18px; box-shadow: var(--shadow); }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--gray-800); margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+    .card-title .icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: .95rem; flex-shrink: 0; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .section-title { font-size: 1.35rem; font-weight: 800; color: var(--gray-900); }
+    .section-subtitle { font-size: .86rem; color: var(--gray-500); margin-top: 2px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+    .field-label { font-size: .78rem; font-weight: 600; color: var(--gray-500); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+
+    /* ─── INPUTS / TEXTAREAS ─── */
+    textarea.editable-area, input.field-input {
+      border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 12px 14px;
+      font-size: .9rem; color: var(--gray-700); outline: none; background: var(--gray-50);
+      width: 100%; transition: border .15s; font-family: inherit;
+    }
+    textarea.editable-area { resize: vertical; min-height: 80px; }
+    textarea.editable-area:focus, input.field-input:focus { border-color: var(--primary); background: #fff; }
+
+    /* ─── PHASE TABS ─── */
+    .phase-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .phase-tab { padding: 7px 18px; border-radius: 30px; border: 2px solid var(--gray-200); background: #fff; cursor: pointer; font-size: .86rem; font-weight: 600; color: var(--gray-500); transition: all .15s; }
+    .phase-tab.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+    /* ─── KPI GRID ─── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .kpi-card { border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 14px; background: var(--gray-50); }
+    .kpi-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .progress-bar-wrap { background: var(--gray-200); border-radius: 10px; height: 7px; margin-top: 6px; }
+    .progress-bar-fill { height: 7px; border-radius: 10px; background: var(--primary); transition: width .4s; }
+
+    /* ─── CHECKLIST ─── */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .checklist-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--gray-200); background: var(--gray-50); transition: all .15s; }
+    .checklist-item.done { background: var(--green-light); border-color: #86efac; }
+    .checklist-item.done .item-text { text-decoration: line-through; color: var(--gray-400); }
+    .check-box { width: 19px; height: 19px; border-radius: 6px; border: 2px solid var(--gray-300); background: #fff; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; margin-top: 2px; }
+    .checklist-item.done .check-box { background: var(--green); border-color: var(--green); }
+    .check-box::after { content: '✓'; color: #fff; font-size: .72rem; opacity: 0; }
+    .checklist-item.done .check-box::after { opacity: 1; }
+    .item-text { flex: 1; font-size: .88rem; color: var(--gray-700); min-width: 0; }
+    .item-text[contenteditable]:focus { outline: 1px dashed var(--primary); border-radius: 4px; padding: 0 3px; }
+    .add-item-row { display: flex; gap: 8px; margin-top: 10px; }
+    .add-item-input { flex: 1; padding: 9px 12px; border: 1.5px dashed var(--gray-300); border-radius: 10px; font-size: .88rem; outline: none; font-family: inherit; }
+    .add-item-input:focus { border-color: var(--primary); border-style: solid; }
+    .add-item-btn { padding: 9px 16px; border-radius: 10px; border: none; background: var(--primary); color: #fff; cursor: pointer; font-weight: 600; font-size: .88rem; transition: opacity .15s; }
+    .add-item-btn:hover { opacity: .85; }
+    .add-row-btn { margin-top: 10px; padding: 7px 16px; border-radius: 8px; border: 1.5px dashed var(--gray-300); background: none; cursor: pointer; font-size: .83rem; color: var(--gray-500); transition: all .15s; }
+    .add-row-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+    /* ─── ITEM NOTES (Učení) ─── */
+    .item-note-wrap { margin-top: 5px; }
+    .item-note { width: 100%; border: 1px dashed var(--gray-300); border-radius: 7px; padding: 6px 9px; font-size: .8rem; font-family: inherit; color: var(--gray-600); background: var(--gray-50); resize: none; outline: none; min-height: 30px; transition: border .15s, min-height .2s; line-height: 1.4; }
+    .item-note:focus { border-color: var(--primary); border-style: solid; background: #fff; min-height: 52px; }
+    .item-note::placeholder { color: var(--gray-300); font-style: italic; }
+    .checklist-item.done .item-note { background: var(--green-light); border-color: #86efac; }
+
+    /* ─── STAKEHOLDER TABLE ─── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    th { background: var(--gray-50); color: var(--gray-500); font-weight: 600; font-size: .76rem; text-transform: uppercase; letter-spacing: .04em; padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--gray-200); }
+    td { padding: 9px 11px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+    tr:hover td { background: var(--gray-50); }
+    td input, td textarea, td select { border: none; background: transparent; font-size: .86rem; font-family: inherit; width: 100%; outline: none; resize: none; color: var(--gray-700); }
+    td input:focus, td textarea:focus { background: #fff; border-radius: 5px; padding: 2px 5px; }
+
+    /* ─── RED FLAGS ─── */
+    .flag-list { display: flex; flex-direction: column; gap: 7px; }
+    .flag-item { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 10px; background: var(--red-light); border: 1.5px solid #fca5a5; }
+    .flag-text { flex: 1; font-size: .88rem; color: #7f1d1d; }
+    .flag-text[contenteditable]:focus { outline: none; }
+    .flag-del { background: none; border: none; cursor: pointer; color: #ef4444; font-size: 1rem; padding: 1px 3px; }
+
+    /* ─── REFLECTION ─── */
+    .reflection-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 700px) { .reflection-grid { grid-template-columns: 1fr; } }
+    .ref-block { border-radius: 10px; padding: 18px; }
+    .ref-block.red { background: var(--red-light); border: 1.5px solid #fca5a5; }
+    .ref-block.green { background: var(--green-light); border: 1.5px solid #86efac; }
+    .ref-block.yellow { background: var(--yellow-light); border: 1.5px solid #fcd34d; }
+    .ref-block.purple { background: var(--purple-light); border: 1.5px solid #c4b5fd; }
+    .ref-block h3 { font-size: .82rem; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .04em; }
+    .ref-block.red h3 { color: var(--red); }
+    .ref-block.green h3 { color: var(--green); }
+    .ref-block.yellow h3 { color: var(--yellow); }
+    .ref-block.purple h3 { color: var(--purple); }
+
+    /* ─── DAY CALENDAR ─── */
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .week-day { aspect-ratio: 1; border-radius: 7px; background: var(--gray-100); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .67rem; font-weight: 600; color: var(--gray-400); cursor: default; transition: all .15s; border: 1.5px solid transparent; }
+    .week-day.past { background: var(--primary-light); color: var(--primary); }
+    .week-day.today { background: var(--primary); color: #fff; border-color: var(--primary-dark); }
+    .week-day .dn { font-size: .9rem; font-weight: 800; }
+
+    /* ─── INTERVIEW CARDS ─── */
+    .interview-card { border: 1.5px solid var(--gray-200); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; background: #fff; box-shadow: var(--shadow); }
+    .interview-header { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--gray-200); }
+    .interview-person { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+    .ipt-name, .ipt-role, .ipt-date { border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 7px 11px; font-size: .87rem; outline: none; font-family: inherit; background: var(--gray-50); transition: border .15s; }
+    .ipt-name { font-weight: 700; min-width: 150px; }
+    .ipt-name:focus, .ipt-role:focus, .ipt-date:focus { border-color: var(--primary); background: #fff; }
+    .interview-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .ipt-btn { padding: 6px 12px; border-radius: 8px; border: none; font-size: .78rem; font-weight: 600; cursor: pointer; transition: opacity .15s; }
+    .ipt-btn:hover { opacity: .8; }
+    .ipt-btn-pdf { background: var(--primary); color: #fff; }
+    .ipt-btn-del { background: var(--gray-200); color: var(--gray-600); }
+    .qa-item { margin-bottom: 11px; }
+    .qa-q { font-size: .8rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; padding-left: 2px; }
+    .qa-q::before { content: '→ '; color: var(--primary); }
+    .qa-answer { width: 100%; border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 8px 11px; font-size: .86rem; font-family: inherit; color: var(--gray-700); background: var(--gray-50); resize: vertical; outline: none; transition: border .15s; min-height: 54px; }
+    .qa-answer:focus { border-color: var(--primary); background: #fff; }
+    .interview-empty { text-align: center; color: var(--gray-400); font-size: .88rem; padding: 26px; border: 1.5px dashed var(--gray-300); border-radius: var(--radius); }
+    .interview-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    /* ─── TODO-TODAY ─── */
+    .tt-date-input { border: 1.5px solid var(--gray-200); border-radius: 10px; padding: 7px 12px; font-size: .88rem; color: var(--gray-700); outline: none; background: var(--gray-50); font-family: inherit; transition: border .15s; }
+    .tt-date-input:focus { border-color: var(--primary); background: #fff; }
+    .tt-info { background: var(--primary-light); border: 1.5px solid #bfdbfe; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 18px; font-size: .83rem; color: var(--primary-dark); }
+    .tt-info strong { font-weight: 700; }
+    .tt-info ol { margin: 6px 0 0 16px; line-height: 1.85; }
+    .tt-board { display: flex; flex-wrap: wrap; gap: 0; align-items: center; min-height: 110px; padding: 6px 0; }
+    .tt-task-wrap { display: flex; align-items: center; }
+    .tt-arrow { font-size: 1.2rem; color: var(--gray-400); padding: 0 3px; flex-shrink: 0; }
+    .tt-task { display: flex; flex-direction: column; align-items: center; width: 148px; flex-shrink: 0; }
+    .tt-bubble { width: 136px; min-height: 68px; border-radius: 50%; border: 3px solid var(--gray-300); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 9px 10px; text-align: center; background: #fff; cursor: pointer; transition: all .2s; position: relative; box-shadow: 0 2px 6px rgba(0,0,0,.07); }
+    .tt-bubble.prio-red { border-color: #ef4444; background: #fff5f5; }
+    .tt-bubble.prio-blue { border-color: #3b82f6; background: #eff6ff; }
+    .tt-bubble.prio-green { border-color: #22c55e; background: #f0fdf4; }
+    .tt-bubble.tt-done { opacity: .55; }
+    .tt-bubble.tt-done .tt-name { text-decoration: line-through; color: var(--gray-400); }
+    .tt-bubble.tt-done::after { content: ''; position: absolute; inset: 8px; background: repeating-linear-gradient(-45deg, transparent, transparent 4px, rgba(0,0,0,.06) 4px, rgba(0,0,0,.06) 5px); border-radius: 50%; }
+    .tt-num { font-size: .63rem; font-weight: 800; color: var(--gray-400); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 1px; }
+    .tt-name { font-size: .8rem; font-weight: 700; color: var(--gray-800); line-height: 1.25; word-break: break-word; }
+    .tt-time { font-size: .7rem; color: var(--gray-400); margin-top: 3px; }
+    .tt-controls { display: flex; gap: 4px; margin-top: 5px; }
+    .tt-btn { border: none; border-radius: 6px; padding: 3px 7px; font-size: .7rem; cursor: pointer; font-weight: 600; transition: opacity .15s; }
+    .tt-btn:hover { opacity: .8; }
+    .tt-btn-done { background: var(--green); color: #fff; }
+    .tt-btn-del { background: var(--gray-200); color: var(--gray-600); }
+    .tt-add-form { background: var(--gray-50); border: 1.5px dashed var(--gray-300); border-radius: var(--radius); padding: 18px; margin-top: 14px; }
+    .tt-form-grid { display: grid; grid-template-columns: 1fr auto auto auto; gap: 9px; align-items: center; }
+    @media (max-width: 700px) { .tt-form-grid { grid-template-columns: 1fr 1fr; } }
+    .tt-form-input { border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 7px 11px; font-size: .86rem; outline: none; font-family: inherit; background: #fff; transition: border .15s; }
+    .tt-form-input:focus { border-color: var(--primary); }
+    .tt-prio-select { border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 7px 9px; font-size: .86rem; outline: none; font-family: inherit; background: #fff; cursor: pointer; }
+    .tt-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: .78rem; color: var(--gray-500); margin-bottom: 14px; }
+    .tt-legend-dot { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid; display: inline-block; vertical-align: middle; margin-right: 3px; }
+    .tt-empty { width: 100%; text-align: center; color: var(--gray-400); font-size: .88rem; padding: 28px 0; }
+    .tt-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+
+    /* ─── CLOUD MODAL ─── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 500; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #fff; border-radius: var(--radius); padding: 30px; max-width: 540px; width: 100%; box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-title { font-size: 1.1rem; font-weight: 800; color: var(--gray-900); margin-bottom: 4px; }
+    .modal-sub { font-size: .83rem; color: var(--gray-500); margin-bottom: 22px; }
+    .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--gray-400); line-height: 1; }
+    .modal-section { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--gray-100); }
+    .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .modal-section h3 { font-size: .87rem; font-weight: 700; margin-bottom: 10px; color: var(--gray-700); }
+    .cloud-status { display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 8px; font-size: .83rem; font-weight: 600; margin-bottom: 10px; }
+    .cloud-status.connected { background: var(--green-light); color: var(--green); }
+    .cloud-status.disconnected { background: var(--gray-100); color: var(--gray-500); }
+    .cloud-input { width: 100%; border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 8px 11px; font-size: .86rem; font-family: inherit; outline: none; background: var(--gray-50); margin-bottom: 8px; transition: border .15s; }
+    .cloud-input:focus { border-color: var(--primary); background: #fff; }
+    .cloud-btn { padding: 7px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: .83rem; font-weight: 600; transition: opacity .15s; }
+    .cloud-btn:hover { opacity: .85; }
+    .cloud-btn-primary { background: var(--primary); color: #fff; }
+    .cloud-btn-green { background: var(--green); color: #fff; }
+    .cloud-btn-gray { background: var(--gray-200); color: var(--gray-700); }
+    .steps-list { font-size: .8rem; color: var(--gray-600); margin: 6px 0 0 16px; line-height: 1.9; }
+    .steps-list a { color: var(--primary); }
+    #gd-actions { display: none; gap: 8px; flex-wrap: wrap; }
+
+    /* ─── TOAST ─── */
+    .toast { position: fixed; bottom: 22px; right: 22px; background: var(--gray-900); color: #fff; padding: 11px 22px; border-radius: 10px; font-size: .88rem; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 999; opacity: 0; transform: translateY(8px); transition: all .3s; pointer-events: none; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ─── PRINT / PDF ─── */
+    @media print {
+      body > *:not(#print-area) { display: none !important; }
+      #print-area { display: block !important; padding: 24px; font-family: 'Segoe UI', sans-serif; }
+      .print-header { margin-bottom: 18px; border-bottom: 2px solid #1a56db; padding-bottom: 10px; }
+      .print-title { font-size: 1.25rem; font-weight: 800; color: #1a56db; }
+      .print-meta { font-size: .83rem; color: #6b7280; margin-top: 3px; }
+      .print-qa-item { margin-bottom: 16px; page-break-inside: avoid; }
+      .print-q { font-weight: 700; font-size: .86rem; color: #1a56db; border-bottom: 1px solid #e5e7eb; padding-bottom: 3px; margin-bottom: 5px; }
+      .print-a { font-size: .88rem; color: #374151; min-height: 34px; white-space: pre-wrap; }
+      .print-footer { margin-top: 28px; font-size: .73rem; color: #9ca3af; border-top: 1px solid #e5e7eb; padding-top: 7px; }
+    }
+    #print-area { display: none; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 600px) {
+      .hero { padding: 22px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .progress-ring { display: none; }
+      .card { padding: 18px; }
+      .topbar { padding: 8px 12px; gap: 4px; }
+      .nav-btn { padding: 5px 8px; font-size: .75rem; }
+      .container { padding: 14px 10px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ TOPBAR ═══════════ -->
+<nav class="topbar">
+  <span class="topbar-logo">🚀 100 dní</span>
+  <button class="nav-btn active" onclick="showSection('dashboard',this)">Dashboard</button>
+  <button class="nav-btn" onclick="showSection('cile',this)">Cíle</button>
+  <button class="nav-btn" onclick="showSection('stakeholders',this)">Stakeholdeři</button>
+  <button class="nav-btn" onclick="showSection('uceni',this)">Učení</button>
+  <button class="nav-btn" onclick="showSection('akce',this)">Akce</button>
+  <button class="nav-btn" onclick="showSection('reflexe',this)">Reflexe</button>
+  <button class="nav-btn" onclick="showSection('todotoday',this)">📋 Todo-Today</button>
+  <div class="topbar-right">
+    <button id="gd-topbar-btn" onclick="openCloudModal()" title="Cloudové úložiště">☁️ Cloud</button>
+    <span class="days-badge" id="days-badge">Den 0</span>
+    <button class="save-btn" onclick="saveAll()">💾 Uložit</button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ═══════ HERO ═══════ -->
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div style="font-size:.82rem;opacity:.7;margin-bottom:3px;text-transform:uppercase;letter-spacing:.08em">Příprava na nástup</div>
+        <h1>Ondřej Štětka</h1>
+        <div class="hero-pos">Sales · Trikaya Project Management</div>
+        <div class="hero-meta">
+          <span class="hero-chip">📅 Nástup: 17.3.2026</span>
+          <span class="hero-chip">👤 Martin Medek (CEO) · Jakub Cipra (CCO)</span>
+          <span class="hero-chip">👥 Tým: 5 lidí</span>
+          <span class="hero-chip" id="hero-daychip">Den 0 z 100</span>
+        </div>
+      </div>
+      <div class="progress-ring">
+        <svg class="ring-svg" width="106" height="106" viewBox="0 0 106 106">
+          <circle class="ring-track" cx="53" cy="53" r="44"/>
+          <circle class="ring-fill" id="ring-fill" cx="53" cy="53" r="44" stroke-dasharray="276" stroke-dashoffset="276"/>
+          <text class="ring-label" x="53" y="53" id="ring-pct" transform="rotate(90 53 53)">0%</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       DASHBOARD
+  ═══════════════════════════════════ -->
+  <div class="section active" id="sec-dashboard">
+    <div class="section-header">
+      <div><div class="section-title">Dashboard</div><div class="section-subtitle">Přehled tvého postupu</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:#ebf1ff">📆</span> Kalendář prvních 100 dní</div>
+      <div id="day-calendar" class="week-grid"></div>
+      <div style="margin-top:10px;font-size:.8rem;color:var(--gray-400)">
+        <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--primary);vertical-align:middle;margin-right:4px"></span>Dnes
+        <span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--primary-light);vertical-align:middle;margin-left:10px;margin-right:4px"></span>Uplynulé dny
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:#dcfce7">🎯</span> Klíčové KPIs a milníky</div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <button class="add-row-btn" onclick="addKpi()" style="margin-top:14px">+ Přidat KPI</button>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#fff7ed">⚡</span> Quick Wins – Status</div>
+        <ul class="checklist" id="qw-list"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="qw-input" placeholder="Přidat quick win..." onkeydown="if(event.key==='Enter')addItem('qw-list','qw-input')" />
+          <button class="add-item-btn" onclick="addItem('qw-list','qw-input')">+</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#ede9fe">🚩</span> Red Flags</div>
+        <div class="flag-list" id="flag-list"></div>
+        <div class="add-item-row">
+          <input class="add-item-input" id="flag-input" placeholder="Přidat riziko..." onkeydown="if(event.key==='Enter')addFlag()" />
+          <button class="add-item-btn" onclick="addFlag()">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       CÍLE
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-cile">
+    <div class="section-header">
+      <div><div class="section-title">Cíle & Očekávání</div><div class="section-subtitle">Co firma očekává v jednotlivých horizontech</div></div>
+    </div>
+    <div class="phase-tabs">
+      <button class="phase-tab active" onclick="showPhase('m3',this)">🟢 3 měsíce</button>
+      <button class="phase-tab" onclick="showPhase('m6',this)">🔵 6 měsíců</button>
+      <button class="phase-tab" onclick="showPhase('y1',this)">🟡 1 rok</button>
+      <button class="phase-tab" onclick="showPhase('y3',this)">🔴 3 roky</button>
+    </div>
+
+    <div id="phase-m3">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#dcfce7">🟢</span> První 3 měsíce – Co dodat do konce Q1?</div>
+        <div class="field-label">Klíčové výsledky & KPIs</div>
+        <textarea class="editable-area" id="goals-m3" rows="5" placeholder="Cíle pro 3 měsíce...">- Poznat celý tým (5 lidí) a klíčové stakeholdery (Martin Medek, Jakub Cipra)
+- Pochopit produkty, zákazníky, pipeline a obchodní procesy Trikaya
+- Odsouhlasit jasné KPIs a cíle s vedením
+- Aktivně se zapojit do obchodu – přispět k pipeline nebo uzavřít první deal
+- NUTNO DEFINOVAT: konkrétní měřitelné KPIs s Martinem a Jakubem</textarea>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#dcfce7">✅</span> Checklist – Měsíc 1</div>
+        <ul class="checklist" id="m1-check"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="m1-input" placeholder="Přidat úkol pro 1. měsíc..." onkeydown="if(event.key==='Enter')addItem('m1-check','m1-input')" />
+          <button class="add-item-btn" onclick="addItem('m1-check','m1-input')">+</button>
+        </div>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-m3" rows="2" placeholder="Doplňující myšlenky, postřehy, kontext k 1. měsíci..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="phase-m6" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:var(--primary-light)">🔵</span> 6 měsíců – Co dosáhnout do poloviny roku?</div>
+        <div class="field-label">Cíle a výsledky</div>
+        <textarea class="editable-area" id="goals-m6" rows="5">- Plnit nebo překračovat obchodní KPIs (revenue, pipeline, konverze)
+- Nastavit funkční a opakovatelný sales proces
+- Stabilizovat a rozvíjet tým 5 lidí
+- Být vnímán jako důvěryhodný člen vedení</textarea>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-m6" rows="2" placeholder="Doplňující myšlenky..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="phase-y1" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:var(--yellow-light)">🟡</span> Rok 1 – Kde mám být za 12 měsíců?</div>
+        <div class="field-label">Vize a výsledky</div>
+        <textarea class="editable-area" id="goals-y1" rows="5">- Dosáhnout ročních obchodních cílů (revenue, nové zákazníky, pipeline)
+- Mít výkonný a motivovaný sales tým
+- Být viděn jako klíčový hráč v Trikaya
+- Připravit obchodní plán a strategii pro další rok</textarea>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-y1" rows="2" placeholder="Doplňující myšlenky..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="phase-y3" style="display:none">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:var(--red-light)">🔴</span> 3 roky – Kam posunout business?</div>
+        <div class="field-label">Ambice a transformace</div>
+        <textarea class="editable-area" id="goals-y3" rows="5">- Výrazně zvýšit obrat a tržní podíl Trikaya
+- Vybudovat best-in-class sales tým a procesy
+- Expandovat do nových segmentů nebo trhů
+- Stát se klíčovou součástí vedení a strategie firmy</textarea>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-y3" rows="2" placeholder="Doplňující myšlenky..."></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       STAKEHOLDEŘI
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-stakeholders">
+    <div class="section-header">
+      <div><div class="section-title">Stakeholder Mapa</div><div class="section-subtitle">Klíčové vztahy, které musím budovat</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:var(--purple-light)">🗺️</span> Mapa klíčových lidí</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jméno / Role</th><th>Typ</th><th>Co od nich potřebuji?</th><th>Co oni potřebují ode mě?</th><th>Kdy?</th><th>✓</th>
+            </tr>
+          </thead>
+          <tbody id="stakeholder-body"></tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addStakeholderRow()">+ Přidat osobu</button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       UČENÍ
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-uceni">
+    <div class="section-header">
+      <div><div class="section-title">Learning Agenda</div><div class="section-subtitle">Co se musím naučit v prvních 90 dnech</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#dbeafe">📊</span> O Businessu</div>
+        <ul class="checklist" id="learn-business"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="lb-input" placeholder="Přidat téma..." onkeydown="if(event.key==='Enter')addItem('learn-business','lb-input')" />
+          <button class="add-item-btn" onclick="addItem('learn-business','lb-input')">+</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:#fce7f3">🏢</span> O Kultuře</div>
+        <ul class="checklist" id="learn-culture"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="lc-input" placeholder="Přidat téma..." onkeydown="if(event.key==='Enter')addItem('learn-culture','lc-input')" />
+          <button class="add-item-btn" onclick="addItem('learn-culture','lc-input')">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:#dcfce7">👥</span> O Lidech – otázky pro 1:1</div>
+
+      <div class="field-label" style="margin-bottom:10px">Banka otázek pro 1:1</div>
+      <ul class="checklist" id="learn-people" style="margin-bottom:14px"></ul>
+      <div class="add-item-row" style="margin-bottom:24px">
+        <input class="add-item-input" id="lp-input" placeholder="Přidat otázku nebo téma..." onkeydown="if(event.key==='Enter')addItem('learn-people','lp-input')" />
+        <button class="add-item-btn" onclick="addItem('learn-people','lp-input')">+</button>
+      </div>
+
+      <div style="border-top:2px solid var(--gray-200);padding-top:18px">
+        <div class="interview-toolbar">
+          <div class="field-label" style="margin:0">🤝 Záznamy 1:1 rozhovorů</div>
+          <button class="add-item-btn" onclick="addPeopleInterview()">+ Nový 1:1</button>
+          <button class="ipt-btn ipt-btn-pdf" onclick="exportAllPeopleInterviewsPDF()">📄 Export všech → PDF</button>
+        </div>
+        <div id="people-interview-list">
+          <div class="interview-empty" id="people-interview-empty">Zatím žádný 1:1. Klikni „+ Nový 1:1" výše.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:var(--yellow-light)">❓</span> Otázky, které budu všem pokládat</div>
+
+      <div class="field-label" style="margin-bottom:10px">Banka otázek</div>
+      <ul class="checklist" id="learn-questions" style="margin-bottom:14px"></ul>
+      <div class="add-item-row" style="margin-bottom:24px">
+        <input class="add-item-input" id="lq-input" placeholder="Přidat otázku..." onkeydown="if(event.key==='Enter')addItem('learn-questions','lq-input')" />
+        <button class="add-item-btn" onclick="addItem('learn-questions','lq-input')">+</button>
+      </div>
+
+      <div style="border-top:2px solid var(--gray-200);padding-top:18px">
+        <div class="interview-toolbar">
+          <div class="field-label" style="margin:0">🗣️ Záznamy rozhovorů</div>
+          <button class="add-item-btn" onclick="addInterview()">+ Nový rozhovor</button>
+          <button class="ipt-btn ipt-btn-pdf" onclick="exportAllInterviewsPDF()">📄 Export všech → PDF</button>
+        </div>
+        <div id="interview-list">
+          <div class="interview-empty" id="interview-empty">Zatím žádný rozhovor. Klikni „+ Nový rozhovor" výše.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       AKCE
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-akce">
+    <div class="section-header">
+      <div><div class="section-title">Akční Plán</div><div class="section-subtitle">Quick Wins vs. Long-term & konkrétní kroky</div></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:var(--yellow-light)">⚡</span> Quick Wins (30–60 dní)</div>
+        <p style="font-size:.83rem;color:var(--gray-500);margin-bottom:12px">Co mohu dodat rychle, aby lidé viděli, že "umím"?</p>
+        <ul class="checklist" id="qw-full-list"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="qwf-input" placeholder="Přidat quick win..." onkeydown="if(event.key==='Enter')addItem('qw-full-list','qwf-input')" />
+          <button class="add-item-btn" onclick="addItem('qw-full-list','qwf-input')">+</button>
+        </div>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-qw" rows="2" placeholder="Postřehy, výsledky..."></textarea>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon" style="background:var(--purple-light)">🎯</span> Long-term Bets (6–12 měsíců)</div>
+        <p style="font-size:.83rem;color:var(--gray-500);margin-bottom:12px">Co potřebuje čas, ale bude mít zásadní dopad?</p>
+        <ul class="checklist" id="lt-list"></ul>
+        <div class="add-item-row">
+          <input class="add-item-input" id="lt-input" placeholder="Přidat dlouhodobý cíl..." onkeydown="if(event.key==='Enter')addItem('lt-list','lt-input')" />
+          <button class="add-item-btn" onclick="addItem('lt-list','lt-input')">+</button>
+        </div>
+        <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+          <div class="field-label">📝 Poznámky</div>
+          <textarea class="editable-area" id="notes-lt" rows="2" placeholder="Postřehy, výsledky..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:#dbeafe">🗓️</span> Konkrétní kroky – Měsíc 1</div>
+      <div style="background:var(--yellow-light);border:1.5px solid #fcd34d;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:.85rem;color:#92400e;font-weight:600">
+        💡 BUDU NASÁVAT, NEBUDU RADIT A ROZHODOVAT – udržím si nadhled, neponořím se do detailu!
+      </div>
+      <ul class="checklist" id="action-m1"></ul>
+      <div class="add-item-row">
+        <input class="add-item-input" id="am1-input" placeholder="Přidat akci pro 1. měsíc..." onkeydown="if(event.key==='Enter')addItem('action-m1','am1-input')" />
+        <button class="add-item-btn" onclick="addItem('action-m1','am1-input')">+</button>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+        <div class="field-label">📝 Poznámky</div>
+        <textarea class="editable-area" id="notes-action-m1" rows="2" placeholder="Postřehy, výsledky..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:#dcfce7">📋</span> Měsíc 3–6: Další kroky</div>
+      <ul class="checklist" id="action-m36"></ul>
+      <div class="add-item-row">
+        <input class="add-item-input" id="am36-input" placeholder="Přidat akci..." onkeydown="if(event.key==='Enter')addItem('action-m36','am36-input')" />
+        <button class="add-item-btn" onclick="addItem('action-m36','am36-input')">+</button>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+        <div class="field-label">📝 Poznámky</div>
+        <textarea class="editable-area" id="notes-action-m36" rows="2" placeholder="Postřehy, výsledky..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon" style="background:var(--red-light)">🛠️</span> Co / Koho k tomu potřebuji?</div>
+      <ul class="checklist" id="needs-list"></ul>
+      <div class="add-item-row">
+        <input class="add-item-input" id="needs-input" placeholder="Přidat potřebu / zdroj..." onkeydown="if(event.key==='Enter')addItem('needs-list','needs-input')" />
+        <button class="add-item-btn" onclick="addItem('needs-list','needs-input')">+</button>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--gray-200);padding-top:12px">
+        <div class="field-label">📝 Poznámky</div>
+        <textarea class="editable-area" id="notes-needs" rows="2" placeholder="Postřehy, výsledky..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       REFLEXE
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-reflexe">
+    <div class="section-header">
+      <div><div class="section-title">Osobní Reflexe</div><div class="section-subtitle">Co si nesu z minulé role a co chci dělat jinak</div></div>
+    </div>
+    <div class="reflection-grid">
+      <div class="ref-block red">
+        <h3>🚫 Co nechci opakovat</h3>
+        <ul class="checklist" id="ref-nochci"></ul>
+        <div class="add-item-row" style="margin-top:8px">
+          <input class="add-item-input" id="rnc-input" placeholder="Přidat..." onkeydown="if(event.key==='Enter')addItem('ref-nochci','rnc-input')" style="background:#fff"/>
+          <button class="add-item-btn" onclick="addItem('ref-nochci','rnc-input')">+</button>
+        </div>
+      </div>
+      <div class="ref-block green">
+        <h3>✅ Co chci dělat jinak</h3>
+        <ul class="checklist" id="ref-jinak"></ul>
+        <div class="add-item-row" style="margin-top:8px">
+          <input class="add-item-input" id="rj-input" placeholder="Přidat..." onkeydown="if(event.key==='Enter')addItem('ref-jinak','rj-input')" style="background:#fff"/>
+          <button class="add-item-btn" onclick="addItem('ref-jinak','rj-input')">+</button>
+        </div>
+      </div>
+      <div class="ref-block yellow">
+        <h3>🚧 Moje osobní hranice</h3>
+        <ul class="checklist" id="ref-hranice"></ul>
+        <div class="add-item-row" style="margin-top:8px">
+          <input class="add-item-input" id="rh-input" placeholder="Přidat..." onkeydown="if(event.key==='Enter')addItem('ref-hranice','rh-input')" style="background:#fff"/>
+          <button class="add-item-btn" onclick="addItem('ref-hranice','rh-input')">+</button>
+        </div>
+      </div>
+      <div class="ref-block purple">
+        <h3>🏆 Jak si budu měřit úspěch</h3>
+        <ul class="checklist" id="ref-uspech"></ul>
+        <div class="add-item-row" style="margin-top:8px">
+          <input class="add-item-input" id="ru-input" placeholder="Přidat..." onkeydown="if(event.key==='Enter')addItem('ref-uspech','ru-input')" style="background:#fff"/>
+          <button class="add-item-btn" onclick="addItem('ref-uspech','ru-input')">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <div class="card-title"><span class="icon" style="background:var(--primary-light)">📝</span> Volné poznámky & deník</div>
+      <textarea class="editable-area" id="diary" rows="8" placeholder="Zapiš si myšlenky, postřehy, co tě překvapilo, co se daří, co ne..."></textarea>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════
+       TODO-TODAY
+  ═══════════════════════════════════ -->
+  <div class="section" id="sec-todotoday">
+    <div class="section-header">
+      <div><div class="section-title">📋 Todo-Today</div><div class="section-subtitle">Metoda Petra Ludwiga (Konec Prokrastinace) – denní plánování úkolů</div></div>
+    </div>
+    <div class="tt-info">
+      <strong>Jak Todo-Today funguje:</strong>
+      <ol>
+        <li>Zapiš úkoly na aktuální den – každý 30–60 minut</li>
+        <li>Pojmenuj je co nejjasněji a nejpříjemněji</li>
+        <li>Rozděl velká sousta na menší, drobky spoj dohromady</li>
+        <li>Barevně označ priority: <span style="color:#ef4444;font-weight:700">● Červená</span> = nejvyšší (důležité + naléhavé) &nbsp; <span style="color:#3b82f6;font-weight:700">● Modrá</span> = střední (důležité, ne naléhavé) &nbsp; <span style="color:#22c55e;font-weight:700">● Zelená</span> = bonus</li>
+        <li>Propoj úkoly cestou – v pořadí, jak je chceš plnit</li>
+        <li>Označ časy, kdy začneš a kdy skončíš</li>
+        <li>Soustřeď se jen na jeden úkol najednou</li>
+        <li>Po dokončení úkol zaškrtni / přeškrtni</li>
+        <li>Mezi úkoly si odpočiň a regeneruj kognitivní zdroj</li>
+        <li>Udělej si z Todo-Today každodenní návyk!</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="tt-header">
+        <div class="card-title" style="margin-bottom:0"><span class="icon" style="background:var(--yellow-light)">📋</span> Dnešní úkoly</div>
+        <input type="date" class="tt-date-input" id="tt-date" onchange="loadTTDay()" />
+        <button class="save-btn" onclick="saveTTDay()" style="background:var(--primary)">💾 Uložit den</button>
+      </div>
+      <div class="tt-legend">
+        <span><span class="tt-legend-dot" style="border-color:#ef4444;background:#fff5f5"></span> Červená – nejvyšší priorita</span>
+        <span><span class="tt-legend-dot" style="border-color:#3b82f6;background:#eff6ff"></span> Modrá – střední priorita</span>
+        <span><span class="tt-legend-dot" style="border-color:#22c55e;background:#f0fdf4"></span> Zelená – bonus</span>
+      </div>
+      <div class="tt-board" id="tt-board">
+        <div class="tt-empty" id="tt-empty">Žádné úkoly. Přidej první níže ↓</div>
+      </div>
+      <div class="tt-add-form">
+        <div style="font-size:.78rem;font-weight:700;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;margin-bottom:9px">+ Přidat úkol</div>
+        <div class="tt-form-grid">
+          <input class="tt-form-input" id="tt-task-name" placeholder="Název úkolu..." style="min-width:0" onkeydown="if(event.key==='Enter')addTTTask()" />
+          <select class="tt-prio-select" id="tt-task-prio">
+            <option value="red">🔴 Nejvyšší</option>
+            <option value="blue" selected>🔵 Střední</option>
+            <option value="green">🟢 Bonus</option>
+          </select>
+          <input class="tt-form-input" id="tt-task-start" type="time" style="width:88px" />
+          <input class="tt-form-input" id="tt-task-end" type="time" style="width:88px" />
+        </div>
+        <button class="add-item-btn" onclick="addTTTask()" style="margin-top:9px;padding:7px 18px">Přidat úkol</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- ═══════ CLOUD MODAL ═══════ -->
+<div class="modal-overlay" id="cloud-modal" onclick="if(event.target===this)closeCloudModal()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeCloudModal()">×</button>
+    <div class="modal-title">☁️ Cloudové úložiště</div>
+    <div class="modal-sub">Synchronizuj data přes Google Drive nebo exportuj/importuj JSON do OneDrive, iCloud apod.</div>
+
+    <div class="modal-section">
+      <h3>🟢 Google Drive</h3>
+      <div class="cloud-status disconnected" id="gd-status">⬤ Nepřipojen</div>
+      <input class="cloud-input" id="gd-client-id" placeholder="Google Client ID..." />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="cloud-btn cloud-btn-primary" onclick="connectGoogleDrive()">Připojit Google Drive</button>
+        <button class="cloud-btn cloud-btn-gray" id="gd-disconnect-btn" onclick="disconnectGoogleDrive()" style="display:none">Odpojit</button>
+      </div>
+      <div id="gd-actions" style="display:none;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="cloud-btn cloud-btn-green" onclick="saveToGoogleDrive()">☁️ Uložit do Drive</button>
+        <button class="cloud-btn cloud-btn-primary" onclick="loadFromGoogleDrive()">⬇️ Načíst z Drive</button>
+      </div>
+      <div style="font-size:.78rem;font-weight:700;color:var(--gray-500);margin-bottom:6px">Jak nastavit (jednou):</div>
+      <ol class="steps-list">
+        <li>Otevři <a href="https://console.cloud.google.com/" target="_blank">console.cloud.google.com</a></li>
+        <li>Vytvoř projekt a povol <strong>Google Drive API</strong></li>
+        <li>Credentials → OAuth 2.0 Client ID → typ: <strong>Web application</strong></li>
+        <li>Authorized JavaScript origins: přidej <code>file://</code> a <code>http://localhost</code></li>
+        <li>Zkopíruj Client ID sem a klikni Připojit</li>
+      </ol>
+    </div>
+
+    <div class="modal-section">
+      <h3>📁 Ruční export / import (OneDrive, iCloud, USB…)</h3>
+      <p style="font-size:.8rem;color:var(--gray-500);margin-bottom:10px">Exportuj data jako JSON, ulož do OneDrive/Drive a na druhém zařízení naimportuj.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="cloud-btn cloud-btn-primary" onclick="exportJSON()">⬇️ Export JSON</button>
+        <label class="cloud-btn cloud-btn-gray" style="cursor:pointer">
+          ⬆️ Import JSON <input type="file" accept=".json" onchange="importJSON(event)" style="display:none" />
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINT AREA -->
+<div id="print-area"></div>
+
+<div class="toast" id="toast">💾 Uloženo!</div>
+
+<script>
+// ════════════════════════════════════════
+// CONFIG
+// ════════════════════════════════════════
+const START_DATE = new Date('2026-03-17');
+const TOTAL_DAYS = 100;
+const STORAGE_KEY = '100dni-stetka-trikaya';
+const LISTS_WITH_NOTES = ['learn-business','learn-culture'];
+
+// ════════════════════════════════════════
+// DEFAULTS
+// ════════════════════════════════════════
+const DEFAULTS = {
+  kpis: [
+    { label: 'Poznáno členů týmu (z 5)', value: 0, max: 5, color: '#1a56db' },
+    { label: 'Stakeholder 1:1 meetings', value: 0, max: 10, color: '#7c3aed' },
+    { label: 'Quick wins dokončeny', value: 0, max: 3, color: '#16a34a' },
+    { label: 'KPIs odsouhlaseny s vedením', value: 0, max: 1, color: '#f97316' },
+  ],
+  stakeholders: [
+    { name: 'Martin Medek', role: 'Interim CEO', typ: 'šéf', need_me: 'Výsledky, reporting, plnění cílů', need_them: 'Očekávání na 3/6/12M, KPIs, pravidelné 1:1, onboarding plán', when: '1. týden', done: false },
+    { name: 'Jakub Cipra', role: 'Interim CCO', typ: 'šéf', need_me: 'Sales výsledky, pipeline, aktivita', need_them: 'Obchodní strategie, procesy, koaching, nastavení 1:1', when: '1. týden', done: false },
+    { name: 'Členové týmu (5)', role: 'Tým', typ: 'kolega', need_me: 'Jasné vedení, podpora, důvěra', need_them: 'Kdo jsou, co dělají, jejich cíle a frustrace', when: '1. měsíc', done: false },
+    { name: 'Klíčoví klienti', role: 'Klient', typ: 'klient', need_me: '', need_them: 'Potřeby, spokojenost, příležitosti', when: '2.–3. měsíc', done: false },
+  ],
+  'qw-list': ['Uzavřít první deal nebo rozjednat konkrétní příležitost','Zmapovat celý pipeline týmu'],
+  'flag-list': ['Nerealistické cíle / KPIs?','Nejasné role v týmu?','Chybějící procesy v sales?'],
+  'm1-check': ['Úvodní 1:1 s Martinem Medkem (CEO) – očekávání, KPIs, reporting','Úvodní 1:1 s Jakubem Ciprou (CCO) – obchodní strategie, procesy','1:1 s každým z 5 členů týmu – poznat je lidsky i pracovně','Projít celý aktivní pipeline a stav příležitostí','Pochopit produktové portfolio Trikaya Project Management','Zmapovat klíčové zákazníky a jejich historii','Zúčastnit se team meetingů jako pozorovatel','Připravit si seznam otázek, které budu všem klást'],
+  'learn-business': ['Produkty a služby Trikaya – co přesně prodáváme a komu?','Obchodní model: jak vypadá sales cyklus od leadu po uzavření?','Klíčové segmenty a cílové skupiny zákazníků','Pricing, marže, klíčové metriky úspěchu','CRM / nástroje, které tým používá','Pipeline: aktuální stav, objem, konverzní míry','Největší zákazníci – kdo, jak dlouho, jaký obrat?','Konkurence: kdo jsou hlavní hráči, jak se odlišujeme?'],
+  'learn-culture': ['Jak se rozhoduje – centrálně nebo autonomně?','Jaký je styl vedení Martina Medka a Jakuba Cipry?','Jak probíhají porady a komunikace v týmu?','Co se v Trikaya oceňuje a co se netoleuje?'],
+  'learn-people': ['Klíčové zodpovědnosti a pravomoci každého člena týmu','Co každého baví a kde vidí prostor pro růst?','Co od mě jako jejich nového vedoucího očekávají?','Poznat lidsky: koníčky, rodina, co je motivuje','Jak by ideálně chtěli nastavit spolupráci se mnou?','Na jaké meetingy chodí – mají smysl?'],
+  'learn-questions': ['Co vnímáš jako největší příležitost pro obchod právě teď?','Jaké jsou největší výzvy v tvé práci?','Co bychom měli začít / přestat / pokračovat dělat?','Co bych měl jako nový člen vedení vědět?','Kde vidíš největší potenciál pro zlepšení v sales?'],
+  'qw-full-list': ['Uzavřít nebo výrazně posunout jeden konkrétní deal z pipeline','Zmapovat celý pipeline a navrhnout prioritizaci','Nastavit pravidelný rytmus team meetingů a 1:1','Identifikovat jeden proces, který brzdí obchod, a navrhnout fix'],
+  'lt-list': ['Vybudovat škálovatelný a opakovatelný sales proces','Dosáhnout cílových čísel (revenue, nové zákazníky, konverze)','Rozvoj a stabilizace 5členného týmu','Nastavit data-driven přístup: pipeline reporting, forecasting'],
+  'action-m1': ['Chodím na meetingy, jsem pozorovatel – nerozhoduji, nasávám','Ptám se na vše a chci pochopit "proč" za každým procesem','1:1 s každým členem týmu – poznat je, ne hodnotit','Meeting s celým týmem – vzájemné představení','Projít a pochopit celý aktuální pipeline','Nastavit pravidelné 1:1 s Martinem a Jakubem'],
+  'action-m36': ['Implementovat nebo vylepšit sales proces (lead → deal)','Nastavit jasné KPIs pro každého člena týmu','Zavést pravidelný pipeline review a forecasting','Zahájit aktivity pro nové zákaznické segmenty nebo trhy','Stabilizovat tým – koho rozvíjet, kde doplnit kapacity'],
+  'needs-list': ['Přístup do CRM a veškerých sales dat','Čas s Martinem Medkem na týdenní 1:1','Čas s Jakubem Ciprou na obchodní strategii','Jasná definice KPIs a cílů pro můj tým','Onboarding materiály: produkty, zákazníci, procesy'],
+  'ref-nochci': ['Skočit rovnou do řešení bez pochopení kontextu','Přetvářka – chovat se jinak, než se opravdu cítím','Nechat problémy hnít bez otevřené komunikace'],
+  'ref-jinak': ['Nejdřív poslouchat a chápat, pak jednat','Být autentický, přímý a důsledný','Budovat důvěru činy, ne sliby','Nastavit jasná pravidla spolupráce od začátku'],
+  'ref-hranice': ['Nebudu tolerovat dlouhodobé neplnění bez vysvětlení','Nedovolím, aby mi někdo přehlížel nebo ponižoval'],
+  'ref-uspech': ['Tým plní obchodní cíle a ví, co se od nich čeká','Mám důvěru vedení (Martin Medek, Jakub Cipra)','Jsem vnímán jako přidaná hodnota pro tým i firmu','Cítím se v roli komfortně a mám jasnou vizi dalšího roku'],
+  interviews: [],
+  peopleInterviews: [],
+};
+
+// ════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════
+let state = {};
+
+function loadState() {
+  try { const s = localStorage.getItem(STORAGE_KEY); state = s ? JSON.parse(s) : {}; }
+  catch(e) { state = {}; }
+}
+
+function saveState() {
+  collectTextareas();
+  collectChecklists();
+  collectStakeholders();
+  collectKpis();
+  state.interviews = collectInterviews();
+  state.peopleInterviews = collectPeopleInterviews();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function saveAll() { saveState(); showToast('💾 Uloženo!'); }
+
+// ════════════════════════════════════════
+// COLLECT
+// ════════════════════════════════════════
+function collectTextareas() {
+  ['goals-m3','goals-m6','goals-y1','goals-y3','notes-m3','notes-m6','notes-y1','notes-y3',
+   'notes-qw','notes-lt','notes-action-m1','notes-action-m36','notes-needs','diary'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) state[id] = el.value;
+  });
+}
+
+function collectChecklists() {
+  const lists = ['qw-list','m1-check','learn-business','learn-culture','learn-people','learn-questions',
+    'qw-full-list','lt-list','action-m1','action-m36','needs-list','ref-nochci','ref-jinak','ref-hranice','ref-uspech'];
+  lists.forEach(id => {
+    const ul = document.getElementById(id);
+    if(!ul) return;
+    const wn = LISTS_WITH_NOTES.includes(id);
+    state[id] = Array.from(ul.querySelectorAll('li')).map(li => ({
+      text: li.querySelector('.item-text')?.textContent || '',
+      done: li.classList.contains('done'),
+      note: wn ? (li.querySelector('.item-note')?.value || '') : undefined,
+    }));
+  });
+}
+
+function collectStakeholders() {
+  state.stakeholders = Array.from(document.querySelectorAll('#stakeholder-body tr')).map(tr => ({
+    name: tr.cells[0]?.querySelector('input')?.value || '',
+    role: '',
+    typ: tr.cells[1]?.querySelector('select')?.value || 'kolega',
+    need_them: tr.cells[2]?.querySelector('textarea')?.value || '',
+    need_me: tr.cells[3]?.querySelector('textarea')?.value || '',
+    when: tr.cells[4]?.querySelector('input')?.value || '',
+    done: tr.cells[5]?.querySelector('input[type=checkbox]')?.checked || false,
+  }));
+}
+
+function collectKpis() {
+  state.kpis = Array.from(document.querySelectorAll('#kpi-grid .kpi-card')).map(c => ({
+    label: c.querySelector('.kpi-label')?.value || '',
+    value: parseInt(c.querySelector('.kpi-value')?.value || 0),
+    max: parseInt(c.querySelector('.kpi-max')?.value || 10),
+    color: c.querySelector('.kpi-color')?.value || '#1a56db',
+  }));
+}
+
+function collectInterviews() {
+  return Array.from(document.querySelectorAll('.interview-card')).map(card => ({
+    id: card.dataset.id,
+    name: card.querySelector('.ipt-name')?.value || '',
+    role: card.querySelector('.ipt-role')?.value || '',
+    date: card.querySelector('.ipt-date')?.value || '',
+    answers: Array.from(card.querySelectorAll('.qa-answer')).map(t => t.value),
+  }));
+}
+
+// ════════════════════════════════════════
+// RENDER / RESTORE
+// ════════════════════════════════════════
+function restoreAll() {
+  renderKpis(state.kpis || DEFAULTS.kpis);
+  const lists = ['qw-list','m1-check','learn-business','learn-culture','learn-people','learn-questions',
+    'qw-full-list','lt-list','action-m1','action-m36','needs-list','ref-nochci','ref-jinak','ref-hranice','ref-uspech'];
+  lists.forEach(id => renderChecklist(id, state[id] || DEFAULTS[id] || []));
+  renderFlags(state['flag-list'] || DEFAULTS['flag-list']);
+  renderStakeholders(state.stakeholders || DEFAULTS.stakeholders);
+  ['goals-m3','goals-m6','goals-y1','goals-y3','notes-m3','notes-m6','notes-y1','notes-y3',
+   'notes-qw','notes-lt','notes-action-m1','notes-action-m36','notes-needs','diary'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el && state[id] !== undefined) el.value = state[id];
+  });
+  renderInterviews(state.interviews || []);
+  renderPeopleInterviews(state.peopleInterviews || []);
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+function showPhase(id, btn) {
+  ['m3','m6','y1','y3'].forEach(p => document.getElementById('phase-'+p).style.display = (p===id?'':'none'));
+  document.querySelectorAll('.phase-tab').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// ════════════════════════════════════════
+// CHECKLIST
+// ════════════════════════════════════════
+function renderChecklist(ulId, items) {
+  const ul = document.getElementById(ulId);
+  if(!ul) return;
+  ul.innerHTML = '';
+  const wn = LISTS_WITH_NOTES.includes(ulId);
+  items.forEach(item => {
+    const text = typeof item === 'string' ? item : item.text;
+    const done = typeof item === 'object' && item.done;
+    const note = (wn && typeof item === 'object') ? (item.note || '') : null;
+    appendListItem(ul, text, done, note);
+  });
+}
+
+function appendListItem(ul, text, done=false, note=null) {
+  const li = document.createElement('li');
+  li.className = 'checklist-item' + (done ? ' done' : '');
+  li.innerHTML = `
+    <div class="check-box" onclick="toggleCheck(this)"></div>
+    <div style="flex:1;min-width:0">
+      <span class="item-text" contenteditable="true">${text}</span>
+      ${note !== null ? `<div class="item-note-wrap"><textarea class="item-note" rows="1" placeholder="Poznámka k tomuto bodu...">${note}</textarea></div>` : ''}
+    </div>
+    <button onclick="this.closest('li').remove()" style="background:none;border:none;cursor:pointer;color:var(--gray-300);font-size:1rem;padding:0 3px;line-height:1;flex-shrink:0">×</button>`;
+  ul.appendChild(li);
+}
+
+function addItem(ulId, inputId) {
+  const input = document.getElementById(inputId);
+  const val = input.value.trim();
+  if(!val) return;
+  const ul = document.getElementById(ulId);
+  appendListItem(ul, val, false, LISTS_WITH_NOTES.includes(ulId) ? '' : null);
+  input.value = '';
+  input.focus();
+}
+
+function toggleCheck(box) { box.closest('li').classList.toggle('done'); }
+
+// ════════════════════════════════════════
+// FLAGS
+// ════════════════════════════════════════
+function renderFlags(items) {
+  const c = document.getElementById('flag-list');
+  c.innerHTML = '';
+  items.forEach(t => appendFlag(typeof t === 'string' ? t : (t.text || '')));
+}
+function appendFlag(text) {
+  const div = document.createElement('div');
+  div.className = 'flag-item';
+  div.innerHTML = `<span style="font-size:1rem;flex-shrink:0">🚩</span><span class="flag-text" contenteditable="true">${text}</span><button class="flag-del" onclick="this.parentElement.remove()">×</button>`;
+  document.getElementById('flag-list').appendChild(div);
+}
+function addFlag() {
+  const input = document.getElementById('flag-input');
+  const val = input.value.trim();
+  if(!val) return;
+  appendFlag(val);
+  input.value = '';
+  input.focus();
+}
+
+// ════════════════════════════════════════
+// STAKEHOLDERS
+// ════════════════════════════════════════
+function renderStakeholders(data) {
+  const tbody = document.getElementById('stakeholder-body');
+  tbody.innerHTML = '';
+  data.forEach(s => appendStakeholderRow(s));
+}
+function appendStakeholderRow(s={}) {
+  const tbody = document.getElementById('stakeholder-body');
+  const opts = ['šéf','kolega','klient','partner','jiný'].map(t =>
+    `<option value="${t}" ${t===(s.typ||'kolega')?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join('');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" value="${s.name||''}" placeholder="Jméno, Role" /></td>
+    <td><select style="border:none;background:transparent;font-size:.82rem;font-weight:700;cursor:pointer;width:100%">${opts}</select></td>
+    <td><textarea rows="2" placeholder="Co od nich potřebuji?">${s.need_them||''}</textarea></td>
+    <td><textarea rows="2" placeholder="Co oni potřebují ode mě?">${s.need_me||''}</textarea></td>
+    <td><input type="text" value="${s.when||''}" placeholder="Termín" style="width:76px"/></td>
+    <td style="text-align:center"><input type="checkbox" ${s.done?'checked':''} style="width:17px;height:17px;cursor:pointer"/></td>`;
+  tbody.appendChild(tr);
+}
+function addStakeholderRow() { appendStakeholderRow(); }
+
+// ════════════════════════════════════════
+// KPIs
+// ════════════════════════════════════════
+function renderKpis(data) {
+  const grid = document.getElementById('kpi-grid');
+  grid.innerHTML = '';
+  data.forEach(k => appendKpiCard(k));
+}
+function appendKpiCard(k={}) {
+  const grid = document.getElementById('kpi-grid');
+  const pct = Math.min(100, Math.round(((k.value||0)/(k.max||10))*100));
+  const div = document.createElement('div');
+  div.className = 'kpi-card';
+  div.innerHTML = `
+    <div class="kpi-card-header">
+      <input class="kpi-label" style="border:none;background:transparent;font-weight:700;font-size:.86rem;color:var(--gray-700);width:100%;outline:none" value="${k.label||'Nový KPI'}" />
+      <input type="color" class="kpi-color" value="${k.color||'#1a56db'}" style="width:22px;height:22px;border:none;background:none;cursor:pointer;padding:0" onchange="refreshKpi(this)" />
+    </div>
+    <div style="display:flex;align-items:center;gap:7px">
+      <input class="kpi-value" type="number" min="0" value="${k.value||0}" style="width:56px;border:1.5px solid var(--gray-200);border-radius:7px;padding:3px 7px;font-size:1.05rem;font-weight:800;text-align:center;outline:none" onchange="refreshKpi(this)" />
+      <span style="color:var(--gray-400);font-size:.83rem">/ <input class="kpi-max" type="number" min="1" value="${k.max||10}" style="width:46px;border:1.5px solid var(--gray-200);border-radius:7px;padding:3px 5px;font-size:.83rem;text-align:center;outline:none" onchange="refreshKpi(this)" /></span>
+      <button onclick="this.closest('.kpi-card').remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:var(--gray-300);font-size:1rem">×</button>
+    </div>
+    <div style="margin-top:7px">
+      <div style="font-size:.76rem;color:var(--gray-400);margin-bottom:3px"><span class="kpi-pct-label">${pct}%</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%;background:${k.color||'#1a56db'}"></div></div>
+    </div>`;
+  grid.appendChild(div);
+}
+function addKpi() { appendKpiCard({ label: 'Nový KPI', value: 0, max: 10, color: '#1a56db' }); }
+function refreshKpi(el) {
+  const card = el.closest('.kpi-card');
+  const val = parseInt(card.querySelector('.kpi-value').value)||0;
+  const max = parseInt(card.querySelector('.kpi-max').value)||1;
+  const color = card.querySelector('.kpi-color').value;
+  const pct = Math.min(100, Math.round((val/max)*100));
+  card.querySelector('.progress-bar-fill').style.width = pct+'%';
+  card.querySelector('.progress-bar-fill').style.background = color;
+  card.querySelector('.kpi-pct-label').textContent = pct+'%';
+}
+
+// ════════════════════════════════════════
+// DAY COUNTER & CALENDAR
+// ════════════════════════════════════════
+function todayStr() { return new Date().toISOString().slice(0,10); }
+
+function getDayCount() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const start = new Date(START_DATE); start.setHours(0,0,0,0);
+  return Math.floor((now - start) / 86400000);
+}
+function renderDayBadge() {
+  const d = Math.max(0, Math.min(TOTAL_DAYS, getDayCount()));
+  document.getElementById('days-badge').textContent = `Den ${d}`;
+  document.getElementById('hero-daychip').textContent = `Den ${d} z 100`;
+  const pct = d / TOTAL_DAYS;
+  const circ = 2 * Math.PI * 44;
+  document.getElementById('ring-fill').style.strokeDashoffset = circ * (1-pct);
+  document.getElementById('ring-pct').textContent = Math.round(pct*100)+'%';
+}
+function renderCalendar() {
+  const cal = document.getElementById('day-calendar');
+  cal.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  for(let i = 0; i < 70; i++) {
+    const d = new Date(START_DATE); d.setDate(d.getDate()+i); d.setHours(0,0,0,0);
+    const div = document.createElement('div');
+    div.className = 'week-day' + (d.getTime()===today.getTime()?' today':(d<today?' past':''));
+    div.title = d.toLocaleDateString('cs-CZ');
+    div.innerHTML = `<span class="dn">${i+1}</span><span>${d.toLocaleDateString('cs-CZ',{day:'2-digit',month:'2-digit'})}</span>`;
+    cal.appendChild(div);
+  }
+}
+
+// ════════════════════════════════════════
+// INTERVIEWS
+// ════════════════════════════════════════
+function getQuestions() {
+  const ul = document.getElementById('learn-questions');
+  if(!ul) return [];
+  return Array.from(ul.querySelectorAll('.item-text')).map(s => s.textContent.trim()).filter(Boolean);
+}
+function addInterview(data={}) {
+  const list = document.getElementById('interview-list');
+  const empty = document.getElementById('interview-empty');
+  if(empty) empty.style.display = 'none';
+  const questions = getQuestions();
+  const id = data.id || ('iv-' + Date.now());
+  const card = document.createElement('div');
+  card.className = 'interview-card';
+  card.dataset.id = id;
+  const qaHtml = questions.length
+    ? questions.map((q,i) => `<div class="qa-item"><div class="qa-q">${q}</div><textarea class="qa-answer" rows="2" placeholder="Odpověď...">${(data.answers&&data.answers[i])||''}</textarea></div>`).join('')
+    : '<p style="font-size:.83rem;color:var(--gray-400)">Nejprve přidej otázky do banky otázek výše.</p>';
+  card.innerHTML = `
+    <div class="interview-header">
+      <div class="interview-person">
+        <input class="ipt-name" placeholder="Jméno..." value="${data.name||''}" />
+        <input class="ipt-role" placeholder="Funkce / Role..." value="${data.role||''}" />
+        <input type="date" class="ipt-date" value="${data.date||todayStr()}" />
+      </div>
+      <div class="interview-actions">
+        <button class="ipt-btn ipt-btn-pdf" onclick="exportInterviewPDF(this)">📄 PDF</button>
+        <button class="ipt-btn ipt-btn-del" onclick="deleteInterview(this)">× Smazat</button>
+      </div>
+    </div>
+    <div class="interview-qa">${qaHtml}</div>`;
+  list.appendChild(card);
+}
+function deleteInterview(btn) {
+  btn.closest('.interview-card').remove();
+  if(!document.querySelector('.interview-card')) {
+    const e = document.getElementById('interview-empty');
+    if(e) e.style.display = '';
+  }
+}
+function renderInterviews(list) {
+  const c = document.getElementById('interview-list');
+  if(!c) return;
+  c.innerHTML = '<div class="interview-empty" id="interview-empty">Zatím žádný rozhovor. Klikni „+ Nový rozhovor" výše.</div>';
+  (list||[]).forEach(d => addInterview(d));
+}
+function buildPrintHtml(interviews) {
+  return interviews.map(iv => {
+    const qs = getQuestions();
+    const rows = qs.map((q,i) => `<div class="print-qa-item"><div class="print-q">${q}</div><div class="print-a">${(iv.answers&&iv.answers[i])||'—'}</div></div>`).join('');
+    return `<div style="page-break-after:always;padding-bottom:20px"><div class="print-header"><div class="print-title">Rozhovor: ${iv.name||'(bez jména)'}</div><div class="print-meta">${iv.role||''} · ${iv.date||''} · Ondřej Štětka · Trikaya</div></div><div class="print-qa">${rows}</div><div class="print-footer">Vygenerováno z aplikace Prvních 100 dní</div></div>`;
+  }).join('');
+}
+function exportInterviewPDF(btn) {
+  const card = btn.closest('.interview-card');
+  const iv = { name: card.querySelector('.ipt-name')?.value||'', role: card.querySelector('.ipt-role')?.value||'', date: card.querySelector('.ipt-date')?.value||'', answers: Array.from(card.querySelectorAll('.qa-answer')).map(t=>t.value) };
+  document.getElementById('print-area').innerHTML = buildPrintHtml([iv]);
+  window.print();
+}
+function exportAllInterviewsPDF() {
+  const ivs = collectInterviews();
+  if(!ivs.length) { showToast('Žádné rozhovory k exportu'); return; }
+  document.getElementById('print-area').innerHTML = buildPrintHtml(ivs);
+  window.print();
+}
+
+// ════════════════════════════════════════
+// PEOPLE INTERVIEWS (1:1 O Lidech)
+// ════════════════════════════════════════
+function getPeopleQuestions() {
+  const ul = document.getElementById('learn-people');
+  if(!ul) return [];
+  return Array.from(ul.querySelectorAll('.item-text')).map(s => s.textContent.trim()).filter(Boolean);
+}
+function addPeopleInterview(data={}) {
+  const list = document.getElementById('people-interview-list');
+  const empty = document.getElementById('people-interview-empty');
+  if(empty) empty.style.display = 'none';
+  const questions = getPeopleQuestions();
+  const id = data.id || ('pi-' + Date.now());
+  const card = document.createElement('div');
+  card.className = 'interview-card';
+  card.dataset.id = id;
+  const qaHtml = questions.length
+    ? questions.map((q,i) => `<div class="qa-item"><div class="qa-q">${q}</div><textarea class="qa-answer" rows="2" placeholder="Odpověď...">${(data.answers&&data.answers[i])||''}</textarea></div>`).join('')
+    : '<p style="font-size:.83rem;color:var(--gray-400)">Nejprve přidej otázky do banky otázek výše.</p>';
+  card.innerHTML = `
+    <div class="interview-header">
+      <div class="interview-person">
+        <input class="ipt-name" placeholder="Jméno..." value="${data.name||''}" />
+        <input class="ipt-role" placeholder="Funkce / Role..." value="${data.role||''}" />
+        <input type="date" class="ipt-date" value="${data.date||todayStr()}" />
+      </div>
+      <div class="interview-actions">
+        <button class="ipt-btn ipt-btn-pdf" onclick="exportPeopleInterviewPDF(this)">📄 PDF</button>
+        <button class="ipt-btn ipt-btn-del" onclick="deletePeopleInterview(this)">× Smazat</button>
+      </div>
+    </div>
+    <div class="interview-qa">${qaHtml}</div>`;
+  list.appendChild(card);
+}
+function deletePeopleInterview(btn) {
+  btn.closest('.interview-card').remove();
+  if(!document.querySelector('#people-interview-list .interview-card')) {
+    const e = document.getElementById('people-interview-empty');
+    if(e) e.style.display = '';
+  }
+}
+function collectPeopleInterviews() {
+  return Array.from(document.querySelectorAll('#people-interview-list .interview-card')).map(card => ({
+    id: card.dataset.id,
+    name: card.querySelector('.ipt-name')?.value||'',
+    role: card.querySelector('.ipt-role')?.value||'',
+    date: card.querySelector('.ipt-date')?.value||'',
+    answers: Array.from(card.querySelectorAll('.qa-answer')).map(t => t.value)
+  }));
+}
+function renderPeopleInterviews(list) {
+  const c = document.getElementById('people-interview-list');
+  if(!c) return;
+  c.innerHTML = '<div class="interview-empty" id="people-interview-empty">Zatím žádný 1:1. Klikni „+ Nový 1:1" výše.</div>';
+  (list||[]).forEach(d => addPeopleInterview(d));
+}
+function buildPeopleInterviewPrintHtml(interviews) {
+  return interviews.map(iv => {
+    const qs = getPeopleQuestions();
+    const rows = qs.map((q,i) => `<div class="print-qa-item"><div class="print-q">${q}</div><div class="print-a">${(iv.answers&&iv.answers[i])||'—'}</div></div>`).join('');
+    return `<div style="page-break-after:always;padding-bottom:20px"><div class="print-header"><div class="print-title">1:1 rozhovor: ${iv.name||'(bez jména)'}</div><div class="print-meta">${iv.role||''} · ${iv.date||''} · Ondřej Štětka · Trikaya</div></div><div class="print-qa">${rows}</div><div class="print-footer">Vygenerováno z aplikace Prvních 100 dní</div></div>`;
+  }).join('');
+}
+function exportPeopleInterviewPDF(btn) {
+  const card = btn.closest('.interview-card');
+  const iv = { name: card.querySelector('.ipt-name')?.value||'', role: card.querySelector('.ipt-role')?.value||'', date: card.querySelector('.ipt-date')?.value||'', answers: Array.from(card.querySelectorAll('.qa-answer')).map(t=>t.value) };
+  document.getElementById('print-area').innerHTML = buildPeopleInterviewPrintHtml([iv]);
+  window.print();
+}
+function exportAllPeopleInterviewsPDF() {
+  const ivs = collectPeopleInterviews();
+  if(!ivs.length) { showToast('Žádné 1:1 rozhovory k exportu'); return; }
+  document.getElementById('print-area').innerHTML = buildPeopleInterviewPrintHtml(ivs);
+  window.print();
+}
+
+// ════════════════════════════════════════
+// TODO-TODAY
+// ════════════════════════════════════════
+function ttKey(date) { return 'tt-' + date; }
+function initTTDate() { document.getElementById('tt-date').value = todayStr(); }
+function getTTData(date) { try { const r = localStorage.getItem(ttKey(date)); return r ? JSON.parse(r) : []; } catch(e) { return []; } }
+function saveTTDay() {
+  const date = document.getElementById('tt-date').value || todayStr();
+  localStorage.setItem(ttKey(date), JSON.stringify(collectTTTasks()));
+  showToast('📋 Todo-Today uloženo!');
+}
+function loadTTDay() {
+  const date = document.getElementById('tt-date').value || todayStr();
+  renderTTBoard(getTTData(date));
+}
+function collectTTTasks() {
+  return Array.from(document.querySelectorAll('#tt-board .tt-task-wrap')).map(w => ({
+    name: w.querySelector('.tt-name-val')?.textContent||'',
+    prio: w.querySelector('.tt-bubble')?.dataset.prio||'blue',
+    start: w.querySelector('.tt-start-val')?.textContent||'',
+    end: w.querySelector('.tt-end-val')?.textContent||'',
+    done: w.querySelector('.tt-bubble')?.classList.contains('tt-done')||false,
+  }));
+}
+function sortTTTasks(tasks) {
+  return [...tasks].sort((a,b) => {
+    const ta = a.start||'99:99', tb = b.start||'99:99';
+    return ta < tb ? -1 : ta > tb ? 1 : 0;
+  });
+}
+function renderTTBoard(tasks) {
+  const board = document.getElementById('tt-board');
+  board.innerHTML = '';
+  if(!tasks.length) { board.innerHTML = '<div class="tt-empty" id="tt-empty">Žádné úkoly. Přidej první níže ↓</div>'; return; }
+  sortTTTasks(tasks).forEach((t,i) => appendTTTask(t,i));
+}
+const PRIO_CONFIG = { red:{cls:'prio-red'}, blue:{cls:'prio-blue'}, green:{cls:'prio-green'} };
+function appendTTTask(t) {
+  const board = document.getElementById('tt-board');
+  const empty = document.getElementById('tt-empty');
+  if(empty) empty.style.display = 'none';
+  const num = board.querySelectorAll('.tt-task-wrap').length + 1;
+  const pc = PRIO_CONFIG[t.prio]||PRIO_CONFIG.blue;
+  const timeStr = (t.start||t.end) ? `${t.start||''}${t.start&&t.end?'–':''}${t.end||''}` : '';
+  const wrap = document.createElement('div');
+  wrap.className = 'tt-task-wrap';
+  if(num>1) { const a = document.createElement('span'); a.className='tt-arrow'; a.textContent='→'; wrap.appendChild(a); }
+  const taskDiv = document.createElement('div');
+  taskDiv.className = 'tt-task';
+  taskDiv.innerHTML = `
+    <div class="tt-bubble ${pc.cls}${t.done?' tt-done':''}" data-prio="${t.prio}">
+      <div class="tt-num">${num}.</div>
+      <div class="tt-name"><span class="tt-name-val">${t.name}</span></div>
+      ${timeStr?`<div class="tt-time"><span class="tt-start-val">${t.start||''}</span>${t.start&&t.end?'–':''}<span class="tt-end-val">${t.end||''}</span></div>`:`<span class="tt-start-val" style="display:none"></span><span class="tt-end-val" style="display:none"></span>`}
+    </div>
+    <div class="tt-controls">
+      <button class="tt-btn tt-btn-done" onclick="toggleTTDone(this)">${t.done?'↩ Vrátit':'✓ Hotovo'}</button>
+      <button class="tt-btn tt-btn-del" onclick="deleteTTTask(this)">× Smazat</button>
+    </div>`;
+  wrap.appendChild(taskDiv);
+  board.appendChild(wrap);
+}
+function toggleTTDone(btn) {
+  const bubble = btn.closest('.tt-task').querySelector('.tt-bubble');
+  bubble.classList.toggle('tt-done');
+  btn.textContent = bubble.classList.contains('tt-done') ? '↩ Vrátit' : '✓ Hotovo';
+}
+function deleteTTTask(btn) {
+  btn.closest('.tt-task-wrap').remove();
+  renumberTTBoard();
+  if(!document.querySelector('#tt-board .tt-task-wrap')) {
+    document.getElementById('tt-board').innerHTML = '<div class="tt-empty" id="tt-empty">Žádné úkoly. Přidej první níže ↓</div>';
+  }
+}
+function renumberTTBoard() {
+  document.querySelectorAll('#tt-board .tt-task').forEach((t,i) => {
+    const n = t.querySelector('.tt-num'); if(n) n.textContent=(i+1)+'.';
+    const wrap = t.closest('.tt-task-wrap');
+    const arr = wrap.querySelector('.tt-arrow');
+    if(i===0&&arr) arr.remove();
+    if(i>0&&!arr) { const a=document.createElement('span'); a.className='tt-arrow'; a.textContent='→'; wrap.insertBefore(a,t); }
+  });
+}
+function addTTTask() {
+  const name = document.getElementById('tt-task-name').value.trim();
+  if(!name) { document.getElementById('tt-task-name').focus(); return; }
+  const existing = collectTTTasks();
+  existing.push({ name, prio: document.getElementById('tt-task-prio').value, start: document.getElementById('tt-task-start').value, end: document.getElementById('tt-task-end').value, done: false });
+  renderTTBoard(existing);
+  document.getElementById('tt-task-name').value='';
+  document.getElementById('tt-task-start').value='';
+  document.getElementById('tt-task-end').value='';
+  document.getElementById('tt-task-name').focus();
+}
+
+// ════════════════════════════════════════
+// CLOUD MODAL
+// ════════════════════════════════════════
+function openCloudModal() {
+  document.getElementById('cloud-modal').classList.add('open');
+  const id = localStorage.getItem('gd-client-id');
+  if(id) document.getElementById('gd-client-id').value = id;
+  updateDriveUI();
+}
+function closeCloudModal() { document.getElementById('cloud-modal').classList.remove('open'); }
+
+// ════════════════════════════════════════
+// GOOGLE DRIVE
+// ════════════════════════════════════════
+let gdAccessToken = null;
+let gdFileId = localStorage.getItem('gd-file-id') || null;
+
+function updateDriveUI() {
+  const ok = !!gdAccessToken;
+  document.getElementById('gd-status').textContent = ok ? '⬤ Připojen k Google Drive' : '⬤ Nepřipojen';
+  document.getElementById('gd-status').className = 'cloud-status ' + (ok?'connected':'disconnected');
+  document.getElementById('gd-actions').style.display = ok ? 'flex' : 'none';
+  document.getElementById('gd-disconnect-btn').style.display = ok ? '' : 'none';
+  const btn = document.getElementById('gd-topbar-btn');
+  btn.classList.toggle('synced', ok);
+  btn.textContent = ok ? '☁️ Drive ✓' : '☁️ Cloud';
+}
+function connectGoogleDrive() {
+  const clientId = document.getElementById('gd-client-id').value.trim();
+  if(!clientId) { showToast('Zadej Client ID'); return; }
+  localStorage.setItem('gd-client-id', clientId);
+  if(typeof google !== 'undefined' && google.accounts) { _initTokenClient(clientId); return; }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.onload = () => _initTokenClient(clientId);
+  s.onerror = () => showToast('Chyba načtení Google API');
+  document.head.appendChild(s);
+}
+function _initTokenClient(clientId) {
+  const tc = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: resp => {
+      if(resp.error) { showToast('Chyba přihlášení: '+resp.error); return; }
+      gdAccessToken = resp.access_token;
+      updateDriveUI();
+      loadFromGoogleDrive();
+    }
+  });
+  tc.requestAccessToken();
+}
+function disconnectGoogleDrive() {
+  if(gdAccessToken && typeof google!=='undefined') google.accounts.oauth2.revoke(gdAccessToken);
+  gdAccessToken = null;
+  updateDriveUI();
+  showToast('Odpojen od Google Drive');
+}
+async function saveToGoogleDrive() {
+  if(!gdAccessToken) { openCloudModal(); return; }
+  saveState();
+  const body = JSON.stringify(state, null, 2);
+  const mime = 'application/json';
+  const boundary = '-------314159265358979';
+  const meta = JSON.stringify({ name: '100dni-ondrej-stetka.json', mimeType: mime });
+  let resp;
+  if(gdFileId) {
+    resp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${gdFileId}?uploadType=media`,
+      { method:'PATCH', headers:{Authorization:'Bearer '+gdAccessToken,'Content-Type':mime}, body });
+  } else {
+    const mp = `--${boundary}\r\nContent-Type:application/json;charset=UTF-8\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type:${mime}\r\n\r\n${body}\r\n--${boundary}--`;
+    resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',
+      { method:'POST', headers:{Authorization:'Bearer '+gdAccessToken,'Content-Type':`multipart/related;boundary="${boundary}"`}, body:mp });
+    const f = await resp.json(); gdFileId = f.id;
+    if(gdFileId) localStorage.setItem('gd-file-id', gdFileId);
+  }
+  showToast('☁️ Uloženo do Google Drive!');
+}
+async function loadFromGoogleDrive() {
+  if(!gdAccessToken) return;
+  try {
+    let fid = gdFileId;
+    if(!fid) {
+      const r = await fetch(`https://www.googleapis.com/drive/v3/files?q=name%3D'100dni-ondrej-stetka.json'&spaces=drive&fields=files(id)`,{headers:{Authorization:'Bearer '+gdAccessToken}});
+      const d = await r.json();
+      if(d.files&&d.files.length) { fid = d.files[0].id; gdFileId=fid; localStorage.setItem('gd-file-id',fid); }
+    }
+    if(!fid) { showToast('Na Drive zatím žádná data – ulož je poprvé'); return; }
+    const fr = await fetch(`https://www.googleapis.com/drive/v3/files/${fid}?alt=media`,{headers:{Authorization:'Bearer '+gdAccessToken}});
+    state = await fr.json();
+    restoreAll();
+    showToast('☁️ Data načtena z Google Drive!');
+  } catch(e) { showToast('Chyba načítání: '+e.message); }
+}
+
+// ════════════════════════════════════════
+// JSON EXPORT / IMPORT
+// ════════════════════════════════════════
+function exportJSON() {
+  saveState();
+  const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '100dni-ondrej-stetka-' + todayStr() + '.json';
+  a.click();
+  showToast('JSON exportován');
+}
+function importJSON(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try { state = JSON.parse(e.target.result); restoreAll(); showToast('✅ Data importována!'); }
+    catch(err) { showToast('Chyba importu – neplatný JSON'); }
+  };
+  reader.readAsText(file);
+}
+
+// ════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+function init() {
+  loadState();
+  restoreAll();
+  renderDayBadge();
+  renderCalendar();
+  initTTDate();
+  loadTTDay();
+  setInterval(saveAll, 60000);
+}
+
+window.addEventListener('load', init);
+window.addEventListener('beforeunload', saveAll);
+</script>
+</body>
 </html>
